@@ -1,0 +1,47 @@
+[project]
+name = "medasr"
+version = "0.1.0"
+description = "Vietnamese medical speech recognition: a 450M model fine-tuned on corrected labels, running in the browser"
+readme = "README.md"
+authors = [{ name = "tranlynhathao" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "jiwer>=4.0",
+    "numpy>=2.0",
+    "pyarrow>=20.0",
+    "soundfile>=0.13",
+    "soxr>=0.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest>=9.0", "ruff>=0.17"]
+train = ["safetensors>=0.5", "torch>=2.8", "transformers>=5.0"]
+browser = ["onnx>=1.20", "safetensors>=0.5"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "scripts", "jobs"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]  # the formatter keeps code at 120; long text stays on its line
