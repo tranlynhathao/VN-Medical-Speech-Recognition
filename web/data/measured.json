@@ -1,0 +1,57 @@
+{
+  "intro": "Đo trên 1.353 đoạn, 2,7 giờ tiếng nói, từ các kênh không có trong phần học; 18 đoạn không chấm vì chưa rõ người nói nhắc chất nào. Phần này chỉ mở một lần, sau khi model và luật quyết định đã chốt. Bộ khó gồm 658 đoạn do chính bộ dữ liệu tách riêng, trong đó 248 đoạn đến từ kênh có trong phần học, nên model có thể đã quen giọng.",
+  "note": "Hai model nhỏ được chấm ở bản nén 4 bit chạy trên CPU, model 2 tỉ ở bản đầy đủ. Bản cho card đồ hoạ (371 MB) chưa được chấm, chỉ mới so chữ với bản CPU trên 300 đoạn kiểm định: 298 đoạn giống hệt. Chỉ tính các chữ thật sự có trong âm thanh. Chữ sai gồm chữ thay, thừa và thiếu. Trên phần chấm, so với model gốc, số chữ sai giảm 2,35 điểm (1,89 đến 2,82) và thuật ngữ đúng tăng 13,1 điểm (9,1 đến 17,4). So với model 2 tỉ thì chưa thấy khác biệt rõ; trên bộ khó thì kém: sai nhiều hơn 1,1 điểm và đúng ít hơn 11,1 điểm thuật ngữ. Khoảng trong ngoặc cho biết số đo có thể xê dịch bao nhiêu nếu chọn các video khác.",
+  "failed": "Bản này đã trượt bước kiểm tra an toàn đặt ra ban đầu. “Babesia” được nói 7 lần trong một video: trước khi nén, model này và model gốc đều đúng 4; sau khi nén, cả hai chỉ đúng 1. Vì lỗi do nén, mốc so được đổi sang model gốc nén cùng cách. Việc đổi diễn ra sau khi thấy kết quả, lúc đã biết bản này sẽ đạt mốc mới. Ở phần chấm và bộ khó, tên mất nhiều nhất là bilirubin: đúng 67 trên 89 chỗ, model gốc đúng 70.",
+  "care": "Bản nén chạy trong trình duyệt có thể bỏ sót hoặc viết sai tên hiếm. Ví dụ, trong một video kiểm tra, “babesia” đúng 1 trên 7 lần, so với 4 trên 7 trước khi nén. Hãy nghe lại âm thanh để kiểm tra mọi tên thuốc, tên bệnh và liều lượng.",
+  "small": "Bản nén nặng 371 MB, hoặc 543 MB nếu máy chỉ chạy được CPU. Tính chung, nén gần như không làm tăng số chữ sai: thêm 0,07 điểm trên 1.349 đoạn kiểm định. Nhưng một tên hiếm vẫn có thể mất, như “babesia” ở phần Số đo.",
+  "unsure": "Chữ gạch sóng là chữ máy không chắc. Trên phần chấm, 3,8% số chữ được đánh dấu như vậy và 64% trong đó sai thật. Chúng gồm 38% số chữ viết sai. Phần lỗi còn lại không có dấu gì, và chữ bị bỏ sót, kể cả chữ “không”, thì không thể gạch, nên vẫn phải nghe lại.",
+  "megabytes": {
+    "q4f16": 371,
+    "q4": 543
+  },
+  "doubt": {
+    "below": 0.5
+  },
+  "charts": [
+    {
+      "title": "Chữ sai, phần chấm",
+      "about": "càng thấp càng tốt",
+      "top": 16,
+      "rows": [
+        { "name": "Model này, 450 triệu", "value": 8.4, "ours": true },
+        { "name": "Cohere 2 tỉ, chưa học thêm", "value": 8.04 },
+        { "name": "Model gốc", "value": 10.75 }
+      ]
+    },
+    {
+      "title": "Thuật ngữ viết đúng hoàn toàn, phần chấm",
+      "about": "càng cao càng tốt",
+      "top": 100,
+      "rows": [
+        { "name": "Model này, 450 triệu", "value": 70.52, "ours": true },
+        { "name": "Cohere 2 tỉ, chưa học thêm", "value": 69.3 },
+        { "name": "Model gốc", "value": 57.4 }
+      ]
+    },
+    {
+      "title": "Chữ sai, bộ khó",
+      "about": "càng thấp càng tốt",
+      "top": 16,
+      "rows": [
+        { "name": "Model này, 450 triệu", "value": 12.17, "ours": true },
+        { "name": "Cohere 2 tỉ, chưa học thêm", "value": 11.03 },
+        { "name": "Model gốc", "value": 14.08 }
+      ]
+    },
+    {
+      "title": "Thuật ngữ viết đúng hoàn toàn, bộ khó",
+      "about": "càng cao càng tốt",
+      "top": 100,
+      "rows": [
+        { "name": "Model này, 450 triệu", "value": 48.546, "ours": true },
+        { "name": "Cohere 2 tỉ, chưa học thêm", "value": 59.67 },
+        { "name": "Model gốc", "value": 44.88 }
+      ]
+    }
+  ]
+}
