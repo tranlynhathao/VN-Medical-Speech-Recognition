@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      # The tests use small made-up tensors and texts; no model or recording is downloaded.
+      - name: Install
+        run: uv sync --locked --group train --group browser
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Test
+        run: uv run pytest -q
+
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Install a browser
+        run: |
+          npm install --no-save --prefix web playwright@1.66.1
+          npx --prefix web playwright install --with-deps chromium
+      # The model is replaced by a stand-in here, so the page is tested without its 371 MB download.
+      - name: Test
+        run: node --test web/test/
