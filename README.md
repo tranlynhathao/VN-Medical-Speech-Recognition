@@ -51,7 +51,7 @@ On the held-out clips no name crossed the limit of 3 places and 20%. The largest
 - **Little is lost on average.** On validation clips, 4-bit storage adds 0.07 points of wrong words (−0.08 to +0.21). A single rare name can still suffer, as "babesia" shows.
 - **Two files.** 371 MB for a graphics card, 543 MB for a CPU. The scores belong to the CPU file. The file for graphics cards was not scored; run on a CPU, it wrote the same text on 298 of 300 validation clips. One of the two differences is a comma, the other replaced "nhu mô gan" (liver tissue) with an invented word.
 - **Speed.** On an Apple M1, a 15-second clip takes about 3 s on the graphics card and 13 s on the CPU.
-- **Words it is unsure of are underlined.** On the test set that is 3.8% of the words. 64% of them are really wrong. They cover 38% of the wrong words that were written and about 29% of all errors, because a word that was left out has no mark. The rest of the text still needs a reader.
+- **Words it is unsure of are drawn hollow.** On the test set that is 3.8% of the words. 64% of them are really wrong. They cover 38% of the wrong words that were written and about 29% of all errors, because a word that was left out has no mark. The rest of the text still needs a reader.
 - **Endless repeats are cut.** A model of this kind sometimes writes one phrase over and over.
 - **Offline.** After the first visit the page and the model open without a network.
 

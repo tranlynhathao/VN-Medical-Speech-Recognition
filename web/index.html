@@ -5,65 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chép lời nói y khoa tiếng Việt</title>
 <meta name="description" content="Nhận dạng giọng nói y khoa tiếng Việt chạy ngay trong trình duyệt: đánh dấu thuật ngữ, chỉ ra chữ máy không chắc, xuất phụ đề. Âm thanh không rời máy bạn.">
-<meta name="theme-color" content="#f3f7fa">
+<meta name="theme-color" content="#3a0716">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/literata-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anybody-100-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anybody-100-900-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#sheet">Tới bản chép</a>
-<header class="top">
-  <a class="name" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16h4l2.5-7 4 15L18 6l3.5 16 2.5-6h5"/></svg>Chép lời y khoa</a>
-  <nav aria-label="Trong trang"><a href="#so-do">Số đo</a><a href="#cach-lam">Cách làm</a><a href="#gioi-han">Giới hạn</a><a href="https://github.com/tranlynhathao/VN-Medical-Speech-Recognition">Mã nguồn</a></nav>
-</header>
-
 <main>
-<section class="desk" aria-label="Chép lời">
-  <div class="give">
-    <h1>Chép lời nói y khoa tiếng Việt, có cả thuật ngữ tiếng Anh</h1>
-    <p>Model nhỏ học thêm từ video y khoa tiếng Việt. Nó chạy ngay trong trình duyệt, nên âm thanh của bạn không gửi đi đâu.</p>
+<div class="stage" id="stage">
+  <header class="top">
+    <div>
+      <h1>Chép lời nói y khoa</h1>
+      <p>Nói tiếng Việt xen thuật ngữ tiếng Anh, máy chép cả hai ngay trong trình duyệt. Âm thanh không rời máy bạn.</p>
+    </div>
+    <div class="give">
+      <button id="record" class="record" type="button"><span class="dot" aria-hidden="true"></span><span id="record-says">Ghi âm</span><span id="record-time" class="time"></span></button>
+      <label class="file"><input id="file" type="file" accept="audio/*,video/mp4,video/webm">Mở tệp âm thanh</label>
+    </div>
+  </header>
 
-    <button id="record" class="record" type="button"><span class="dot" aria-hidden="true"></span><span id="record-says">Ghi âm</span><span id="record-time" class="time"></span></button>
-    <label class="file"><input id="file" type="file" accept="audio/*,video/mp4,video/webm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg>Mở tệp âm thanh</label>
-    <p id="model" class="model"></p>
-
-    <h2 id="samples-title">Nghe thử</h2>
-    <ul id="samples" class="samples" aria-labelledby="samples-title"></ul>
+  <div class="strip" id="strip">
+    <canvas id="canvas" aria-hidden="true"></canvas>
+    <div class="roll" id="roll" tabindex="0" role="region" aria-label="Dải lời nói, cuộn ngang để xem"><div id="lines" class="lines" aria-hidden="true"></div></div>
+    <div class="head" id="head" aria-hidden="true"></div>
+    <div class="tell">
+      <div id="need" hidden><p id="need-says"></p><button id="fetch" type="button">Tải và chép</button></div>
+      <div id="busy" role="status" hidden><p id="busy-says"></p><progress id="bar" max="1"></progress></div>
+      <p id="notice" role="status" hidden></p>
+    </div>
   </div>
+</div>
 
-  <article class="sheet" id="sheet" tabindex="-1" aria-labelledby="sheet-title">
-    <header class="sheet-head">
-      <h2 id="sheet-title">Đang mở mẫu…</h2>
-      <p id="sheet-from"></p>
-    </header>
+<section class="deck" aria-label="Nghe">
+  <button id="play" class="play" type="button" aria-label="Phát"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+  <output id="clock" class="clock">0:00</output>
+  <ul id="samples" class="tracks" aria-label="Đoạn âm thanh"></ul>
+</section>
 
-    <div class="wave">
-      <button id="play" class="play" type="button" aria-label="Phát"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z"/><path class="i-pause" d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg></button>
-      <div class="strip" id="strip">
-        <div class="pins" id="pins" aria-hidden="true"></div>
-        <canvas id="canvas" aria-hidden="true"></canvas>
-        <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Vị trí nghe">
-      </div>
-      <output id="clock" class="time">0:00</output>
-    </div>
-
+<article class="sheet" id="sheet" tabindex="-1" aria-labelledby="sheet-title">
+  <header>
+    <h2 id="sheet-title">Đang mở mẫu…</h2>
+    <p id="sheet-from"></p>
     <div class="versions" id="versions" role="group" aria-label="Bản chép" hidden></div>
-    <div id="need" class="need" hidden>
-      <p id="need-says"></p>
-      <button id="fetch" class="main" type="button">Tải và chép</button>
-    </div>
-    <div id="busy" class="busy" role="status" hidden><p id="busy-says"></p><progress id="bar" max="1"></progress></div>
+  </header>
+  <div>
     <p id="text" class="text" lang="vi"></p>
-    <p id="care" class="care" hidden></p>
-    <p id="notice" class="notice" hidden></p>
-
-    <footer class="sheet-foot" id="foot">
+    <div id="foot">
       <ul class="key"><li><mark class="term">thuật ngữ</mark></li><li id="key-doubt"><span class="doubt">máy không chắc</span></li><li id="key-off" hidden><span class="off">khác nhãn</span></li></ul>
       <div class="acts"><button id="copy" type="button">Chép vào bộ nhớ</button><button id="txt" type="button">Lưu .txt</button><button id="srt" type="button">Lưu phụ đề .srt</button></div>
-    </footer>
-  </article>
-</section>
+    </div>
+    <p id="care" class="care" hidden></p>
+    <p id="model" class="model"></p>
+  </div>
+</article>
 
 <section id="so-do" class="part">
   <h2>Số đo</h2>
@@ -106,6 +102,7 @@
 </main>
 
 <footer class="end">
+  <nav aria-label="Trong trang"><a href="#so-do">Số đo</a><a href="#cach-lam">Cách làm</a><a href="#gioi-han">Giới hạn</a><a href="https://github.com/tranlynhathao/VN-Medical-Speech-Recognition">Mã nguồn</a></nav>
   <p>Âm thanh mẫu và dữ liệu học: <a href="https://huggingface.co/datasets/tensorxt/ViMedCSS">ViMedCSS</a>, giấy phép CC BY 4.0. Model gốc: <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2 Nano</a>, Apache 2.0.</p>
 </footer>
 <audio id="audio" preload="auto"></audio>

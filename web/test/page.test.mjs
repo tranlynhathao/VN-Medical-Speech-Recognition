@@ -14,7 +14,7 @@ try {
 } catch {
   // no browser here: the tests below are skipped
 }
-const skip = !chromium && "playwright is not installed", port = 8199, home = `http://localhost:${port}/`;
+const skip = !chromium && "playwright is not installed", port = +(process.env.PORT ?? 8199), home = `http://localhost:${port}/`;
 const samples = JSON.parse(readFileSync(join(web, "samples/samples.json"), "utf8"));
 const worker = `onmessage = ({ data }) => {
   if (data.type === "choose") return postMessage({ type: "chosen", choice: { device: "wasm", dtype: "q4" } });
@@ -58,7 +58,7 @@ after(async () => {
 test("samples open with three versions, and the human one carries no marks", { skip }, async () => {
   const { page, faults } = await visit();
   for (const s of samples) {
-    await page.click(`#samples button[data-id="${s.id}"]`);
+    await page.click(`#samples button[data-id="${s.id}"] b`);
     await page.waitForFunction((t) => document.querySelector("#sheet-title").textContent === t, s.title);
     assert.equal((await page.textContent("#text")).trim(), s.ours.map((w) => w[0]).join(" "));
     assert.match(await page.locator("#care").innerText(), /nghe lại/);
@@ -71,22 +71,79 @@ test("samples open with three versions, and the human one carries no marks", { s
   await page.close();
 });
 
-test("the labels of the terms do not lie on each other or outside the strip", { skip }, async () => {
+test("on the strip no word lies on another, terms stand on the upper line, and the page never scrolls sideways", { skip }, async () => {
   for (const width of [1440, 900, 390]) {
     const { page } = await visit(width);
     for (const s of samples) {
-      await page.click(`#samples button[data-id="${s.id}"]`);
+      await page.click(`#samples button[data-id="${s.id}"] b`);
       await page.waitForFunction((t) => document.querySelector("#sheet-title").textContent === t, s.title);
-      const { boxes, strip } = await page.evaluate(() => ({ boxes: [...document.querySelectorAll("#pins b")].map((b) => b.getBoundingClientRect().toJSON()), strip: document.querySelector("#strip").getBoundingClientRect().toJSON() }));
-      assert.ok(boxes.length > 0);
-      boxes.forEach((a, i) => {
-        assert.ok(a.left >= strip.left - 1 && a.right <= strip.right + 1, `${s.id} at ${width}`);
-        for (const b of boxes.slice(i + 1)) assert.ok(a.right <= b.left + 0.5 || b.right <= a.left + 0.5 || a.bottom <= b.top + 0.5 || b.bottom <= a.top + 0.5, `${s.id} at ${width}`);
-      });
+      for (const version of [1, 2, 3]) {
+        await page.click(`#versions button:nth-child(${version})`);
+        const { words, notes, terms } = await page.evaluate(() => {
+          const box = (el) => { const r = el.getBoundingClientRect(); return { text: el.textContent, up: el.classList.contains("up"), left: r.left, right: r.right }; };
+          return { words: [...document.querySelectorAll("#lines .word")].map(box), notes: [...document.querySelectorAll("#lines .note")].map(box), terms: document.querySelectorAll("#text .term").length };
+        });
+        assert.equal(words.map((w) => w.text).join(" "), version === 3 ? s.human : (version === 1 ? s.ours : s.base).map((w) => w[0]).join(" "));
+        assert.equal(words.filter((w) => w.up).length, terms);
+        for (const line of [words.filter((w) => w.up), words.filter((w) => !w.up), notes])
+          for (let i = 1; i < line.length; i += 1) assert.ok(line[i].left >= line[i - 1].right - 1, `${line[i - 1].text} | ${line[i].text}, ${s.id} at ${width}`);
+        assert.equal(notes.length > 0, version < 3);
+      }
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
     await page.close();
   }
+});
+
+test("while it plays, the strip follows the sound and only what was said stands in heavy letters", { skip }, async () => {
+  const { page, faults } = await visit();
+  await page.click("#play");
+  await page.waitForFunction(() => document.querySelector("#audio").currentTime > 3.2);
+  await page.click("#play");
+  const seen = await page.evaluate(() => {
+    const strip = document.querySelector("#strip").getBoundingClientRect(), head = document.querySelector("#head").getBoundingClientRect().left;
+    return { time: document.querySelector("#audio").currentTime, head: head - strip.left, wide: strip.width, later: [...document.querySelectorAll("#lines .word")].map((w) => w.classList.contains("later")) };
+  });
+  assert.deepEqual(seen.later, samples[0].ours.map((w) => w[1] > seen.time));
+  assert.ok(seen.head > 0 && seen.head < seen.wide * 0.5);
+  await page.locator("#lines .word").nth(5).click();
+  await page.waitForFunction((t) => Math.abs(document.querySelector("#audio").currentTime - t) < 0.6, samples[0].ours[5][1]);
+  assert.deepEqual(faults, []);
+  await page.close();
+});
+
+test("a recording is drawn while it is made and then waits to be transcribed", { skip }, async () => {
+  const { page, faults } = await visit();
+  // Two tones that swell and fade stand in for a microphone.
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const c = new AudioContext(), out = c.createMediaStreamDestination(), tone = c.createOscillator(), loud = c.createGain(), swell = c.createOscillator(), depth = c.createGain();
+      swell.frequency.value = 1.7;
+      depth.gain.value = loud.gain.value = 0.25;
+      swell.connect(depth).connect(loud.gain);
+      tone.connect(loud).connect(out);
+      tone.start();
+      swell.start();
+      return out.stream;
+    };
+  });
+  await page.click("#record");
+  await page.waitForFunction(() => /0:0[2-9]/.test(document.querySelector("#record-time").textContent));
+  assert.equal(await page.locator("#strip.taping").count(), 1);
+  assert.equal(await page.locator("#lines .word").count(), 0);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-1.png` });
+  await page.click("#record");
+  await page.waitForSelector("#need:not([hidden])");
+  assert.equal(await page.textContent("#sheet-title"), "Bản ghi của bạn");
+  assert.equal(await page.locator("#strip.taping").count(), 0);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-2.png` });
+  await page.click("#fetch");
+  await page.waitForFunction(() => document.querySelectorAll("#lines .word").length === 3);
+  assert.deepEqual(await page.locator("#lines .word.up").allTextContents(), ["insulin,"]);
+  assert.equal(await page.locator("#samples li.own #seek").count(), 1);
+  if (process.env.SHOT) await page.waitForTimeout(900), await page.screenshot({ path: `${process.env.SHOT}-3.png` });
+  assert.deepEqual(faults, []);
+  await page.close();
 });
 
 test("a word moves the sound to where it is said", { skip }, async () => {

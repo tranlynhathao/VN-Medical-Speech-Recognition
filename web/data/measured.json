@@ -4,7 +4,7 @@
   "failed": "Bản này đã trượt bước kiểm tra an toàn đặt ra ban đầu. “Babesia” được nói 7 lần trong một video: trước khi nén, model này và model gốc đều đúng 4; sau khi nén, cả hai chỉ đúng 1. Vì lỗi do nén, mốc so được đổi sang model gốc nén cùng cách. Việc đổi diễn ra sau khi thấy kết quả, lúc đã biết bản này sẽ đạt mốc mới. Ở phần chấm và bộ khó, tên mất nhiều nhất là bilirubin: đúng 67 trên 89 chỗ, model gốc đúng 70.",
   "care": "Bản nén chạy trong trình duyệt có thể bỏ sót hoặc viết sai tên hiếm. Ví dụ, trong một video kiểm tra, “babesia” đúng 1 trên 7 lần, so với 4 trên 7 trước khi nén. Hãy nghe lại âm thanh để kiểm tra mọi tên thuốc, tên bệnh và liều lượng.",
   "small": "Bản nén nặng 371 MB, hoặc 543 MB nếu máy chỉ chạy được CPU. Tính chung, nén gần như không làm tăng số chữ sai: thêm 0,07 điểm trên 1.349 đoạn kiểm định. Nhưng một tên hiếm vẫn có thể mất, như “babesia” ở phần Số đo.",
-  "unsure": "Chữ gạch sóng là chữ máy không chắc. Trên phần chấm, 3,8% số chữ được đánh dấu như vậy và 64% trong đó sai thật. Chúng gồm 38% số chữ viết sai. Phần lỗi còn lại không có dấu gì, và chữ bị bỏ sót, kể cả chữ “không”, thì không thể gạch, nên vẫn phải nghe lại.",
+  "unsure": "Chữ rỗng ruột là chữ máy không chắc. Trên phần chấm, 3,8% số chữ được đánh dấu như vậy và 64% trong đó sai thật. Chúng gồm 38% số chữ viết sai. Phần lỗi còn lại không có dấu gì, và chữ bị bỏ sót, kể cả chữ “không”, thì không có gì để đánh dấu, nên vẫn phải nghe lại.",
   "megabytes": {
     "q4f16": 371,
     "q4": 543
