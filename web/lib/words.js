@@ -1,4 +1,4 @@
-// What the page does with the words: find the medical terms, compare two versions, write files.
+// What the page does with the words: find the medical terms, write files.
 
 /** A word without its case and the punctuation around it. */
 export const bare = (word) => word.toLowerCase().normalize("NFC").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
@@ -13,19 +13,6 @@ export function findTerms(words, terms) {
         i += n - 1;
         break;
       }
-  return out;
-}
-
-/** For every word of `a`: is it also in `b`, in the same order? (longest common subsequence, without case and punctuation) */
-export function same(a, b) {
-  const x = a.map(bare), y = b.map(bare), t = Array.from({ length: x.length + 1 }, () => new Uint16Array(y.length + 1));
-  for (let i = x.length - 1; i >= 0; i -= 1)
-    for (let j = y.length - 1; j >= 0; j -= 1) t[i][j] = x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
-  const out = Array(x.length).fill(false);
-  for (let i = 0, j = 0; i < x.length && j < y.length; )
-    if (x[i] === y[j]) (out[i] = true), (i += 1), (j += 1);
-    else if (t[i + 1][j] >= t[i][j + 1]) i += 1;
-    else j += 1;
   return out;
 }
 
@@ -59,18 +46,4 @@ export function toText(words) {
     end = w.end ?? end;
   }
   return out;
-}
-
-/** Heights 0..1 of a waveform with n bars. */
-export function peaks(samples, n) {
-  const out = new Float32Array(n), step = samples.length / n;
-  let top = 0;
-  for (let i = 0; i < n; i += 1) {
-    let sum = 0;
-    const from = Math.floor(i * step), to = Math.max(from + 1, Math.floor((i + 1) * step));
-    for (let k = from; k < to; k += 1) sum += samples[k] * samples[k];
-    out[i] = Math.sqrt(sum / (to - from));
-    top = Math.max(top, out[i]);
-  }
-  return top ? out.map((v) => v / top) : out;
 }

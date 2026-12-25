@@ -1,7 +1,7 @@
 // Two jobs. (1) The page opens again without a network. (2) It is served "cross-origin isolated", which browsers ask for
 // before a page may use more than one CPU core; a static host such as GitHub Pages cannot send these headers itself.
 // Every page under one github.io address shares the same storage, so the name must be this page's own.
-const PAGE = "medical-speech-page-", STORE = `${PAGE}1`, LIBRARY = "https://cdn.jsdelivr.net/";
+const PAGE = "medical-speech-page-", STORE = `${PAGE}2`, LIBRARY = "https://cdn.jsdelivr.net/";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((names) => Promise.all(names.filter((n) => n.startsWith(PAGE) && n !== STORE).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
