@@ -39,4 +39,4 @@ jobs:
           npx --prefix web playwright install --with-deps chromium
       # The model is replaced by a stand-in here, so the page is tested without its 371 MB download.
       - name: Test
-        run: node --test web/test/
+        run: node --test web/test/*.test.mjs

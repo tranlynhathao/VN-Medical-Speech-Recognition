@@ -72,7 +72,7 @@ On the held-out clips no name crossed the limit of 3 places and 20%. The largest
 node web/tools/serve.mjs                     # the page, http://localhost:8123
 uv sync --group train --group browser        # Python 3.12
 uv run pytest                                # scoring, splitting, label correction, training, conversion
-node --test web/test/                        # add playwright to include the tests of the page
+node --test web/test/*.test.mjs                        # add playwright to include the tests of the page
 ```
 
 Data and training, in order:
