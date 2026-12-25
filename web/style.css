@@ -71,7 +71,7 @@ h1, h2, h3 { line-height: 1.12; font-weight: 800; text-wrap: balance; }
 .roll:focus-visible { outline-offset: -4px; }
 .roll.held { cursor: grabbing; user-select: none; }
 .lines { position: relative; height: 100%; }
-.word { position: absolute; top: var(--low); font-size: var(--size); line-height: 1.25; font-weight: 800; white-space: nowrap; cursor: pointer; transition: font-weight .22s, color .15s; }
+.word { position: absolute; top: var(--low); font-size: var(--size); line-height: 1.25; font-weight: 800; white-space: nowrap; text-rendering: geometricPrecision; cursor: pointer; transition: font-weight .22s, color .15s; }
 .word.up { top: var(--high); color: var(--cream); }
 /* A syllable held longer than its letters reach gets a line to its end, as under a sung note. */
 .word::after { content: ""; position: absolute; left: calc(100% + .07em); width: var(--held, 0); bottom: .27em; height: .07em; background: currentColor; }

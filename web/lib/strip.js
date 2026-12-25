@@ -22,30 +22,31 @@ export function loudness(samples, rate = 16000) {
 export function createStrip({ strip, roll, lines, canvas, head }, onPick) {
   const g = canvas.getContext("2d"), widths = new Map();
   let words = [], marks = [], spots = { left: [], room: [], map: [[0, 0]] }, sound = new Float32Array(0), seconds = 0, spans = [];
-  let size = 0, rate = 1, side = 0, now = 0, going = false, tape = null, asked = 0, passed = 0;
+  let size = 0, rate = 1, side = 0, now = 0, going = false, tape = null, asked = 0, passed = 0, measured = 0;
 
   const ruler = document.createElement("div");
-  ruler.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-weight:800;left:0;top:0";
+  ruler.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-weight:800;left:0;top:0;text-rendering:geometricPrecision";
   strip.append(ruler);
 
-  /** Widths of a text at 62%, 100% and 150% stretch, in units of the letter size. */
+  /** Widths of a text at 62%, 100% and 150% stretch, at the size in use: some systems round the letters, so widths do not scale. */
   function measure(texts) {
+    if (measured !== size) widths.clear(), (measured = size);
     const unknown = [...new Set(texts)].filter((t) => !widths.has(t));
     if (!unknown.length) return;
-    ruler.style.fontSize = "100px";
+    ruler.style.fontSize = `${size}px`;
     ruler.replaceChildren(...unknown.flatMap((t) => [NARROW, 100, 150].map((s) => {
       const span = document.createElement("span");
       span.style.cssText = `position:absolute;font-stretch:${s}%`;
       span.textContent = t;
       return span;
     })));
-    const found = [...ruler.children].map((s) => s.getBoundingClientRect().width / 100);
+    const found = [...ruler.children].map((s) => s.getBoundingClientRect().width);
     unknown.forEach((t, i) => widths.set(t, found.slice(i * 3, i * 3 + 3)));
     ruler.replaceChildren();
   }
   /** The stretch that makes a text as wide as its room, and what is left over when even the widest letters are too narrow. */
   function fit(text, room) {
-    const [a, b, c] = widths.get(text).map((w) => w * size);
+    const [a, b, c] = widths.get(text);
     const stretch = room <= b ? NARROW + ((100 - NARROW) * (room - a)) / (b - a) : 100 + (50 * (room - b)) / (c - b);
     return { stretch: Math.max(NARROW, Math.min(150, stretch)), held: Math.max(0, room - c) };
   }
@@ -67,7 +68,7 @@ export function createStrip({ strip, roll, lines, canvas, head }, onPick) {
     side = Math.max(16, Math.min(44, innerWidth * 0.026));
     measure(words.map((w) => w.text));
     const gap = size * 0.17;
-    spots = place(words, words.map((w) => widths.get(w.text)[0] * size), { rate, gap });
+    spots = place(words, words.map((w) => widths.get(w.text)[0]), { rate, gap });
     if (fresh === 0 && !going) rest();
     const seen = roll.scrollLeft + roll.clientWidth;
     let landed = 0;
