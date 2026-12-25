@@ -1,5 +1,5 @@
 // The page in a real browser. The model is replaced by a worker that answers at once, so nothing is downloaded.
-//   npm i --no-save playwright && npx playwright install chromium && node --test web/test/
+//   npm i --no-save playwright && npx playwright install chromium && node --test web/test/*.test.mjs
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
