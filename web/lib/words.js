@@ -22,19 +22,25 @@ const stamp = (s) => {
   return `${two(Math.floor(ms / 3600000))}:${two(Math.floor(ms / 60000) % 60)}:${two(Math.floor(ms / 1000) % 60)},${String(ms % 1000).padStart(3, "0")}`;
 };
 
-/** Subtitles: a new one after a sentence, a pause of 0.8 s, 80 letters or 6 seconds. Words without a time go with their neighbours. */
-export function toSrt(words) {
+/** Lines of the transcript, which are also its subtitles: a new one after a sentence, a pause of 0.8 s, 80 letters or 6 seconds.
+ *  { start, end, text, from, to }: words from..to-1. Words without a time go with their neighbours. */
+export function cues(words) {
   const cues = [];
   let cue = null, end = 0;
-  for (const w of words) {
+  for (const [i, w] of words.entries()) {
     const start = w.start ?? end;
     const full = cue && (/[.!?…]$/.test(cue.text) || start - end > 0.8 || cue.text.length + w.text.length > 80 || (w.end ?? start) - cue.start > 6);
-    if (!cue || full) cues.push((cue = { start, end: start, text: "" }));
+    if (!cue || full) cues.push((cue = { start, end: start, text: "", from: i }));
     cue.text += (cue.text && " ") + w.text;
     cue.end = Math.max(cue.end, w.end ?? start);
+    cue.to = i + 1;
     end = cue.end;
   }
-  return cues.map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(Math.max(c.end, c.start + 0.3))}\n${c.text}\n`).join("\n");
+  return cues;
+}
+
+export function toSrt(words) {
+  return cues(words).map((c, i) => `${i + 1}\n${stamp(c.start)} --> ${stamp(Math.max(c.end, c.start + 0.3))}\n${c.text}\n`).join("\n");
 }
 
 /** Plain text, one paragraph for every pause longer than 1.5 s that follows a sentence. */
