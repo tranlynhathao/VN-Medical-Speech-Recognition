@@ -6,6 +6,10 @@ Transcribes spoken Vietnamese medicine, where drug, bacteria and enzyme names ar
 
 <p align="center"><img src="docs/diagrams/overview-en.svg" width="830" alt="Two stages. Done once, on a cloud GPU: medical videos with transcripts in Vietnamese with names of drugs, bacteria and enzymes; the labels are corrected, both names of substances that were written wrongly and last words that are not spoken; a model of 450 million parameters is fine-tuned with a very small learning rate. The result, 371 MB, goes to the visitor's browser: sound from the microphone or a file stays on the machine, the 4-bit model runs on the graphics card or else on the CPU, and the transcript shows word times, medical terms and the words the model is unsure of."></p>
 
+<p align="center"><img src="docs/img/demo.jpg" width="830" alt="The page on one screen. Left, the list of recordings with how many places in each are left to check. Middle, the transcript in timed lines: medical terms in green, a word the model is unsure of in amber, words that differ from the label of the data set underlined in red. Right, every place to listen to again, with its time, the reason, what the label says, and buttons to correct it or mark it as heard. Below, the sound with the terms on a track above it and all other words on a track below."></p>
+
+The page lists every place in the transcript that a person should listen to again: medical terms, numbers, and words the model is unsure of. Each plays with one click and can be corrected in place. Several recordings can be opened together, and the result is saved as text or subtitles.
+
 ## Results
 
 Held-out clips, transcribed and scored once, after the model, the code and [the rule for what to do with each result](docs/final-scoring.md) were fixed. All three models heard the same recordings. The two small ones ran in 4 bits on a CPU with the code of the page, the large one in full precision.
@@ -51,7 +55,7 @@ On the held-out clips no name crossed the limit of 3 places and 20%. The largest
 - **Little is lost on average.** On validation clips, 4-bit storage adds 0.07 points of wrong words (−0.08 to +0.21). A single rare name can still suffer, as "babesia" shows.
 - **Two files.** 371 MB for a graphics card, 543 MB for a CPU. The scores belong to the CPU file. The file for graphics cards was not scored; run on a CPU, it wrote the same text on 298 of 300 validation clips. One of the two differences is a comma, the other replaced "nhu mô gan" (liver tissue) with an invented word.
 - **Speed.** On an Apple M1, a 15-second clip takes about 3 s on the graphics card and 13 s on the CPU.
-- **Words it is unsure of are drawn hollow.** On the test set that is 3.8% of the words. 64% of them are really wrong. They cover 38% of the wrong words that were written and about 29% of all errors, because a word that was left out has no mark. The rest of the text still needs a reader.
+- **Words it is unsure of are marked.** On the test set that is 3.8% of the words. 64% of them are really wrong. They cover 38% of the wrong words that were written and about 29% of all errors, because a word that was left out has no mark. The rest of the text still needs a reader.
 - **Endless repeats are cut.** A model of this kind sometimes writes one phrase over and over.
 - **Offline.** After the first visit the page and the model open without a network.
 

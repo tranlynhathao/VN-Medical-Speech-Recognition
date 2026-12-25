@@ -3,108 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chép lời nói y khoa tiếng Việt</title>
-<meta name="description" content="Nhận dạng giọng nói y khoa tiếng Việt chạy ngay trong trình duyệt: đánh dấu thuật ngữ, chỉ ra chữ máy không chắc, xuất phụ đề. Âm thanh không rời máy bạn.">
-<meta name="theme-color" content="#3a0716">
+<title>Chép lời y khoa: nhận dạng giọng nói y khoa tiếng Việt</title>
+<meta name="description" content="Chép lời nói y khoa tiếng Việt ngay trong trình duyệt: đánh dấu thuật ngữ, chỉ ra chỗ cần nghe lại, sửa và xuất phụ đề. Âm thanh không rời máy bạn.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/anybody-100-900-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/anybody-100-900-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-sans-3-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#sheet">Tới bản chép</a>
+<header class="bar">
+  <h1>Chép lời y khoa</h1>
+  <nav role="tablist" aria-label="Các phần của trang">
+    <a role="tab" id="tab-work" href="#ban-chep" aria-controls="ban-chep" aria-selected="true">Bản chép</a>
+    <a role="tab" id="tab-measured" href="#so-do" aria-controls="so-do" aria-selected="false" tabindex="-1">Số đo và giới hạn</a>
+  </nav>
+  <p>Âm thanh không rời máy bạn</p>
+  <a class="code" href="https://github.com/tranlynhathao/VN-Medical-Speech-Recognition">Mã nguồn</a>
+</header>
+
 <main>
-<div class="stage" id="stage">
-  <header class="top">
-    <div>
-      <h1>Chép lời nói y khoa</h1>
-      <p>Nói tiếng Việt xen thuật ngữ tiếng Anh, máy chép cả hai ngay trong trình duyệt. Âm thanh không rời máy bạn.</p>
-    </div>
+<section id="ban-chep" class="work" role="tabpanel" aria-labelledby="tab-work">
+  <aside class="sounds" aria-labelledby="sounds-title">
+    <h2 id="sounds-title">Âm thanh</h2>
     <div class="give">
       <button id="record" class="record" type="button"><span class="dot" aria-hidden="true"></span><span id="record-says">Ghi âm</span><span id="record-time" class="time"></span></button>
-      <label class="file"><input id="file" type="file" accept="audio/*,video/mp4,video/webm">Mở tệp âm thanh</label>
+      <label class="file"><input id="file" type="file" accept="audio/*,video/mp4,video/webm" multiple>Mở tệp</label>
     </div>
-  </header>
+    <ul id="samples"></ul>
+    <p id="model" class="small"></p>
+  </aside>
 
-  <div class="strip" id="strip">
-    <canvas id="canvas" aria-hidden="true"></canvas>
-    <div class="roll" id="roll" tabindex="0" role="region" aria-label="Dải lời nói, cuộn ngang để xem"><div id="lines" class="lines" aria-hidden="true"></div></div>
-    <div class="head" id="head" aria-hidden="true"></div>
+  <article class="sheet" id="sheet" tabindex="-1" aria-labelledby="sheet-title">
+    <header>
+      <div>
+        <h2 id="sheet-title">Đang mở mẫu…</h2>
+        <p id="sheet-from" class="small"></p>
+      </div>
+      <div class="acts"><button id="undo" type="button" disabled>Hoàn tác</button><button id="copy" type="button">Sao chép</button><button id="txt" type="button">Lưu .txt</button><button id="srt" type="button">Lưu .srt</button></div>
+      <div class="versions" id="versions" role="group" aria-label="Bản chép" hidden></div>
+      <p id="differ" class="small" hidden></p>
+    </header>
     <div class="tell">
       <div id="need" hidden><p id="need-says"></p><button id="fetch" type="button">Tải và chép</button></div>
-      <div id="busy" role="status" hidden><p id="busy-says"></p><progress id="bar" max="1"></progress></div>
+      <div id="busy" role="status" hidden><p id="busy-says"></p><progress id="bar" max="1" aria-label="Tiến độ"></progress></div>
       <p id="notice" role="status" hidden></p>
     </div>
-  </div>
-</div>
+    <ol id="text" class="text" tabindex="0" aria-label="Lời chép theo thời gian"></ol>
+    <ul class="key" id="key"><li><mark class="term">thuật ngữ</mark></li><li id="key-doubt"><span class="doubt">máy không chắc</span></li><li id="key-off"><span class="off">khác nhãn của bộ dữ liệu</span></li></ul>
+  </article>
 
-<section class="deck" aria-label="Nghe">
-  <button id="play" class="play" type="button" aria-label="Phát"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4v16l13-8z"/><path class="i-pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
-  <output id="clock" class="clock">0:00</output>
-  <ul id="samples" class="tracks" aria-label="Đoạn âm thanh"></ul>
-</section>
+  <aside class="check" aria-labelledby="check-title">
+    <header><h2 id="check-title">Cần nghe lại</h2><p id="checked" class="small" role="status"></p></header>
+    <ol id="list" tabindex="0" aria-labelledby="check-title"></ol>
+    <p id="care" class="small"></p>
+  </aside>
 
-<article class="sheet" id="sheet" tabindex="-1" aria-labelledby="sheet-title">
-  <header>
-    <h2 id="sheet-title">Đang mở mẫu…</h2>
-    <p id="sheet-from"></p>
-    <div class="versions" id="versions" role="group" aria-label="Bản chép" hidden></div>
-  </header>
-  <div>
-    <p id="text" class="text" lang="vi"></p>
-    <div id="foot">
-      <ul class="key"><li><mark class="term">thuật ngữ</mark></li><li id="key-doubt"><span class="doubt">máy không chắc</span></li><li id="key-off" hidden><span class="off">khác nhãn</span></li></ul>
-      <div class="acts"><button id="copy" type="button">Chép vào bộ nhớ</button><button id="txt" type="button">Lưu .txt</button><button id="srt" type="button">Lưu phụ đề .srt</button></div>
+  <section class="deck" aria-label="Nghe">
+    <div class="keys">
+      <button id="play" class="play" type="button" aria-label="Phát"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-play" d="M6 3.5v13l10.5-6.500z"/><path class="i-pause" d="M5 4h3.600v12H5zM11.4 4H15v12h-3.600z"/></svg></button>
+      <output id="clock" class="clock">0:00</output>
+      <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Vị trí nghe">
+      <span id="long" class="clock"></span>
+      <label>Tốc độ <select id="speed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select></label>
     </div>
-    <p id="care" class="care" hidden></p>
-    <p id="model" class="model"></p>
-  </div>
-</article>
-
-<section id="so-do" class="part">
-  <h2>Số đo</h2>
-  <p id="scores-intro"></p>
-  <div id="scores" class="scores"></div>
-  <p id="scores-note" class="small"></p>
-  <h3 class="failed">Một bước kiểm tra đã trượt</h3>
-  <p id="scores-failed" class="small"></p>
+    <div class="strip" id="strip">
+      <canvas id="canvas" aria-hidden="true"></canvas>
+      <div class="wave" id="wave" aria-hidden="true"></div>
+      <div class="roll" id="roll" tabindex="0" role="region" aria-label="Dải thời gian: thuật ngữ ở hàng trên, chữ khác ở hàng dưới; cuộn ngang để xem"><div id="lines" class="lines" aria-hidden="true"></div></div>
+      <div class="head" id="head" aria-hidden="true"></div>
+    </div>
+  </section>
 </section>
 
-<section id="cach-lam" class="part">
-  <h2>Cách làm</h2>
-  <div class="how">
-    <figure><picture><source media="(max-width: 620px)" srcset="diagram-narrow.svg" width="361" height="741"><img id="diagram" src="diagram.svg" width="761" height="431" alt="Âm thanh y khoa đi qua bước sửa nhãn (tên chất bị ghi nhầm, chữ cuối không được nói), rồi model được học thêm, nén 4 bit và chạy trong trình duyệt trên GPU hoặc CPU của người dùng."></picture></figure>
-    <div>
-      <h3>Nhãn ghi nhầm tên chất</h3>
+<section id="so-do" class="measured" role="tabpanel" aria-labelledby="tab-measured" tabindex="0" hidden>
+  <div class="main">
+    <section>
+      <h2>Số đo</h2>
+      <div id="scores" class="scores"></div>
+      <p id="scores-intro"></p>
+      <p id="scores-note" class="small"></p>
+    </section>
+    <section>
+      <h2>Một bước kiểm tra đã trượt</h2>
+      <p id="scores-failed"></p>
+    </section>
+    <section id="cach-lam">
+      <h2>Cách làm</h2>
+      <figure><picture><source media="(max-width: 620px)" srcset="diagram-narrow.svg" width="361" height="741"><img id="diagram" src="diagram.svg" width="761" height="431" alt="Âm thanh y khoa đi qua bước sửa nhãn (tên chất bị ghi nhầm, chữ cuối không được nói), rồi model được học thêm, nén 4 bit và chạy trong trình duyệt trên GPU hoặc CPU của người dùng."></picture></figure>
+      <div class="how">
+        <div><h3>Nhãn ghi nhầm tên chất</h3>
       <p>Ở nhiều chỗ người nói “insulin” mà nhãn của bộ dữ liệu ghi “inulin”, một loại chất xơ. Học theo nhãn đó, model cũng viết nhầm. Chúng tôi nhờ bốn model chưa học dữ liệu này nghe lại, chỉ sửa khi ít nhất hai model cùng nghe ra chữ kia hoặc các chỗ rõ khác trong cùng video đều cho thấy vậy, và bỏ các đoạn không rõ.</p>
       <h3>Nhãn có chữ mà âm thanh không có</h3>
       <p>Trong bộ dữ liệu, nhiều đoạn bị cắt sớm hơn lời chép, nên vài chữ cuối không hề được nói. Học nguyên như vậy thì model tập bịa ra chữ cuối. Chúng tôi dò các chữ thừa này và bỏ khỏi nhãn trước khi học.</p>
       <h3>Chia lại dữ liệu theo video</h3>
-      <p>Bản chia có sẵn để cùng một video nằm ở cả phần học lẫn phần chấm, nên điểm có thể cao hơn thực tế. Ở đây mỗi video chỉ nằm ở một phần.</p>
-      <h3>Nén 4 bit cho trình duyệt</h3>
-      <p id="how-small"></p>
-      <h3>Đánh dấu chữ không chắc</h3>
-      <p id="how-unsure"></p>
-    </div>
+      <p>Bản chia có sẵn để cùng một video nằm ở cả phần học lẫn phần chấm, nên điểm có thể cao hơn thực tế. Ở đây mỗi video chỉ nằm ở một phần.</p></div>
+        <div><h3>Nén 4 bit cho trình duyệt</h3>
+        <p id="how-small"></p>
+        <h3>Đánh dấu chữ không chắc</h3>
+        <p id="how-unsure"></p></div>
+      </div>
+    </section>
   </div>
-</section>
-
-<section id="gioi-han" class="part">
-  <h2>Giới hạn</h2>
-  <ul class="limits">
+  <section id="gioi-han">
+    <h2>Giới hạn</h2>
+    <ul class="limits">
     <li><strong>Phải có người đọc lại.</strong> Tên thuốc sai một chữ là thuốc khác. Không dùng để chẩn đoán hay kê đơn. Muốn đưa vào bệnh án thì phải có người nghe lại và sửa.</li>
     <li><strong>Tiếng nói trong video, không phải phòng khám.</strong> Dữ liệu là video giảng và tư vấn y khoa. Phòng ồn, nhiều người nói chen hay ghi âm qua điện thoại chưa được đo.</li>
     <li><strong>Tên hiếm vẫn hay sai.</strong> Trên bộ khó, hơn một nửa số thuật ngữ bị viết sai ít nhất một chữ cái.</li>
     <li><strong>Chỉ cho tiếng Việt.</strong> Câu nói hoàn toàn bằng tiếng Anh không tốt hơn model gốc: sai khoảng 17% số chữ, đo trên 19 đoạn.</li>
     <li><strong>Chưa biết ai đang nói.</strong> Trang không tách lời của bác sĩ và bệnh nhân.</li>
   </ul>
+    <h2>Nguồn</h2>
+    <p>Âm thanh mẫu và dữ liệu học: <a href="https://huggingface.co/datasets/tensorxt/ViMedCSS">ViMedCSS</a>, giấy phép CC BY 4.0. Model gốc: <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2 Nano</a>, Apache 2.0.</p>
+  </section>
 </section>
 </main>
-
-<footer class="end">
-  <nav aria-label="Trong trang"><a href="#so-do">Số đo</a><a href="#cach-lam">Cách làm</a><a href="#gioi-han">Giới hạn</a><a href="https://github.com/tranlynhathao/VN-Medical-Speech-Recognition">Mã nguồn</a></nav>
-  <p>Âm thanh mẫu và dữ liệu học: <a href="https://huggingface.co/datasets/tensorxt/ViMedCSS">ViMedCSS</a>, giấy phép CC BY 4.0. Model gốc: <a href="https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano">Cohere Transcribe 2 Nano</a>, Apache 2.0.</p>
-</footer>
 <audio id="audio" preload="auto"></audio>
 <script type="module" src="app.js"></script>
 </body>

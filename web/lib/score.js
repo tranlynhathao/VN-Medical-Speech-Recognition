@@ -64,6 +64,18 @@ export function pairs(a, b) {
   return out;
 }
 
+/** The fewest words to change, add or leave out to make `a` into `b`. */
+export function distance(a, b) {
+  const x = a.map(bare), y = b.map(bare);
+  let row = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (const [i, word] of x.entries()) {
+    const next = [i + 1];
+    for (let j = 1; j <= y.length; j += 1) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (word === y[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row.at(-1);
+}
+
 /** Stretches where the two differ: { from, to, start, end }: words from..to-1 of `a` stand where `b` has start..end-1. */
 export function differences(a, b) {
   const out = [];
